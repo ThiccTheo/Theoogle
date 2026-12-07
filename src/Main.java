@@ -8,11 +8,13 @@ import java.util.Scanner;
 import java.util.stream.Collectors;
 
 public class Main {
+	// FIX: one shared Scanner. A new Scanner per prompt can swallow buffered input and crash on piped input.
+	private static final Scanner scan = new Scanner(System.in);
+
     public static void main(String[] args) {
 		clearScreen();
 		drawCoverArt();
 		System.out.print("\n\033[4mEnter anything to begin:\033[24m ");
-		var scan = new Scanner(System.in);
 		scan.nextLine();
 		clearScreen();
 		System.out.print("\033[3mIndexing documents, please wait...\033[23m");
@@ -32,7 +34,7 @@ public class Main {
 		while (true) {
 			clearScreen();
 			System.out.print("\033[4mSearch:\033[24m ");
-			var scan = new Scanner(System.in);
+			// FIX: reuse the shared Scanner instead of creating a new one each search.
 			var qry = scan.nextLine();
 			search(qry, corpus);
 			
