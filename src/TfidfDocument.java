@@ -2,7 +2,6 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.io.IOException;
-import java.nio.file.Files;
 import org.jsoup.Jsoup;
 import java.util.Arrays;
 
@@ -11,7 +10,7 @@ public class TfidfDocument {
 	private File file;
 	public HashMap<String, Integer> termCounts;
 	private int length;
-	private String classPath;
+	private String displayName;
 	private String url;
 
 	public TfidfDocument(File file) {
@@ -25,7 +24,7 @@ public class TfidfDocument {
 		var isClass = Character.isUpperCase(tokens[tokens.length - 1].toCharArray()[0]) && !path.contains("-");
 		url = "https://docs.oracle.com/en/java/javase/19/docs/api/java.base/" + path;
 
-		classPath = isClass
+		displayName = isClass
 			? path.replace('/', '.').substring(0, path.length() - 5)
 			: path;
 		
@@ -34,7 +33,7 @@ public class TfidfDocument {
 
 	public String getUrl() { return url; }
 
-	public String getClassPath() { return classPath; }
+	public String getDisplayName() { return displayName; }
 	
 	private void index() {
 		try {

@@ -2,20 +2,18 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
-import java.lang.Math;
-import java.nio.file.Files;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
-public class Main {
+public class Theoogle {
 	// FIX: one shared Scanner. A new Scanner per prompt can swallow buffered input and crash on piped input.
-	private static final Scanner scan = new Scanner(System.in);
+	private static final Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
 		clearScreen();
 		drawCoverArt();
 		System.out.print("\n\033[4mEnter anything to begin:\033[24m ");
-		scan.nextLine();
+		scanner.nextLine();
 		clearScreen();
 		System.out.print("\033[3mIndexing documents, please wait...\033[23m");
         var dir = new File("java");
@@ -35,8 +33,8 @@ public class Main {
 			clearScreen();
 			System.out.print("\033[4mSearch:\033[24m ");
 			// FIX: reuse the shared Scanner instead of creating a new one each search.
-			var qry = scan.nextLine();
-			search(qry, corpus);
+			var query = scanner.nextLine();
+			search(query, corpus);
 			
 			var docsWithScore = corpus
 				.stream()
@@ -65,7 +63,7 @@ public class Main {
 
 			while (!input.equals("YES") && !input.equals("NO")) {
 				clearScreen();
-				System.out.println("\033[4mSearch:\033[24m " + qry);
+				System.out.println("\033[4mSearch:\033[24m " + query);
 				var hasPrev = false;
 				var hasNext = false;
 
@@ -85,7 +83,7 @@ public class Main {
 				}
 				System.out.println("Search again? <\033[36mYES\033[39m/\033[36mNO\033[39m>");
 				System.out.print("\n\033[4mInput:\033[24m ");
-				input = scan.nextLine().toUpperCase();
+				input = scanner.nextLine().toUpperCase();
 
 				if (hasPrev && input.equals("PREV"))
 					--curPageIdx;
@@ -117,14 +115,14 @@ public class Main {
 		System.out.print("\033[39m");
 	}
 
-	private static void drawTable(List<TfidfDocument> docsWithScore) {
+	private static void drawTable(List<TfidfDocument> pageDocs) {
 		final var HEADERS = new String[] { "Class/File Path", "Document URL", "TF-IDF Score"};
 		final var INITIAL_COLUMN_WIDTHS = new int[] { HEADERS[0].length(), HEADERS[1].length(), HEADERS[2].length() };
 		final var COLORS = new String[] { "\033[31m", "\033[33m", "\033[32m", "\033[34m" };
 		var maxColWidths = new int[] { INITIAL_COLUMN_WIDTHS[0], INITIAL_COLUMN_WIDTHS[1], INITIAL_COLUMN_WIDTHS[2] };
 
-		for (var doc : docsWithScore) {
-			if (doc.getClassPath().length() > maxColWidths[0]) maxColWidths[0] = doc.getClassPath().length();
+		for (var doc : pageDocs) {
+			if (doc.getDisplayName().length() > maxColWidths[0]) maxColWidths[0] = doc.getDisplayName().length();
 			if (doc.getUrl().length() > maxColWidths[1]) maxColWidths[1] = doc.getUrl().length();	
 		}
 		System.out.print("+");		
@@ -163,19 +161,19 @@ public class Main {
 
 		System.out.println("+");
 
-		for (var i = 0; i < docsWithScore.size(); ++i) {
+		for (var i = 0; i < pageDocs.size(); ++i) {
 			var textColor = COLORS[i % COLORS.length];
-			var rightPadding = maxColWidths[0] - docsWithScore.get(i).getClassPath().length();
-			System.out.print("| " + textColor + docsWithScore.get(i).getClassPath());
+			var rightPadding = maxColWidths[0] - pageDocs.get(i).getDisplayName().length();
+			System.out.print("| " + textColor + pageDocs.get(i).getDisplayName());
 				
 			for (var j = 0; j < rightPadding; ++j) System.out.print(" ");
 	
-			rightPadding = maxColWidths[1] - docsWithScore.get(i).getUrl().length();
-			System.out.print("\033[39m | " + textColor + docsWithScore.get(i).getUrl());
+			rightPadding = maxColWidths[1] - pageDocs.get(i).getUrl().length();
+			System.out.print("\033[39m | " + textColor + pageDocs.get(i).getUrl());
 	
 			for (var j = 0; j < rightPadding; ++j) System.out.print(" ");
 					
-			System.out.println("\033[39m | " + textColor + String.format("%.10f", docsWithScore.get(i).getScore()) + "\033[39m |");
+			System.out.println("\033[39m | " + textColor + String.format("%.10f", pageDocs.get(i).getScore()) + "\033[39m |");
 		}
 		System.out.print("+");		
 		
@@ -198,12 +196,12 @@ public class Main {
 		System.out.println("\033[1m========== Theoogle - Java Docs Search Engine ==========\033[22m\n");
 	}
 
-    private static void walkDirectory(File dir, ArrayList<TfidfDocument> corpus) {
-        if (dir.isDirectory())
-            for (var entry : dir.listFiles())
+    private static void walkDirectory(File file, ArrayList<TfidfDocument> corpus) {
+        if (file.isDirectory())
+            for (var entry : file.listFiles())
                 walkDirectory(entry, corpus);
         else
-            corpus.add(new TfidfDocument(dir));
+            corpus.add(new TfidfDocument(file));
     }
 
 	private static double tf(String term, TfidfDocument doc) {
@@ -229,8 +227,8 @@ public class Main {
 		return tf(term, doc) * idf(term, corpus);
 	}
 
-	private static void search(String qry, List<TfidfDocument> corpus) {
-		var terms = qry.split("\\s+");
+	private static void search(String query, List<TfidfDocument> corpus) {
+		var terms = query.split("\\s+");
 
 		for (var term : terms)
 			if (!TfidfDocument.STOP_WORDS.contains(term.toLowerCase()))
