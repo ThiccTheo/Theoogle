@@ -19,13 +19,15 @@ public class TfidfDocument {
 		score = 0.0000000000;
 		termCounts = new HashMap<String, Integer>();
 		length = 0;
-		var tokens = file.getPath().split("/");
-		var isClass = Character.isUpperCase(tokens[tokens.length - 1].toCharArray()[0]) && !file.getPath().contains("-");
-		url = "https://docs.oracle.com/en/java/javase/19/docs/api/java.base/" + file.getPath();
-		
-		classPath = isClass 
-			? file.getPath().replace('/', '.').substring(0, file.getPath().length() - 5)
-			: file.getPath();
+		// FIX: Windows paths use '\', but this code splits on '/'. Normalize once so class names and URLs work on every OS.
+		var path = file.getPath().replace('\\', '/');
+		var tokens = path.split("/");
+		var isClass = Character.isUpperCase(tokens[tokens.length - 1].toCharArray()[0]) && !path.contains("-");
+		url = "https://docs.oracle.com/en/java/javase/19/docs/api/java.base/" + path;
+
+		classPath = isClass
+			? path.replace('/', '.').substring(0, path.length() - 5)
+			: path;
 		
 		index();
 	}
