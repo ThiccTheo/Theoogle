@@ -1,56 +1,98 @@
 # Theoogle
 
-**A search engine for the Java docs that runs in your terminal, fully offline.**
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Java 11 or newer](https://img.shields.io/badge/Java-11%2B-orange)
+[![jsoup 1.24.1](https://img.shields.io/badge/jsoup-1.24.1-green)](https://jsoup.org/)
+![Searches the Java 19 API docs](https://img.shields.io/badge/searches-Java%2019%20API%20docs-purple)
 
-![Theoogle results for "hash map": a colored table of class names or file paths, doc links and TF-IDF scores](images/hero.png)
+**An offline search engine for the Java API docs that runs in your terminal.**
 
-Type a few words and Theoogle ranks 2,598 pages of the Java 19 API docs by how relevant they are, using TF-IDF. It's for coding when the wifi is down, or when you want to challenge yourself offline. It's also a small NLP project: indexing, stop words and TF-IDF scoring, written from scratch in Java.
+![Theoogle's first page of results for "hash map": a colored table of class names or file paths, links and TF-IDF scores](images/hero.png)
 
-<table>
-  <tr>
-    <td><img src="images/demo.gif" width="400" alt="Searching hash map, flipping to page 2, then starting a new search"></td>
-    <td><img src="images/cover.png" width="400" alt="Start screen: Theoogle in purple ASCII art above the Enter anything to begin prompt"></td>
-  </tr>
-  <tr>
-    <td>Search, page, search again</td>
-    <td>Start screen</td>
-  </tr>
-</table>
+Type a few words and Theoogle ranks 2,598 pages of the Java 19 API docs by relevance. It's for coding when the wifi is down, or when you want to challenge yourself offline.
+
+It's also a small text-search project. The indexing and the ranking, a classic formula called TF-IDF, are written from scratch in Java. The only library is jsoup, which reads the HTML.
+
+## Getting started
+
+The commands are the same on Windows, macOS and Linux, though only Windows 11 has been tested. You need Java 11 or newer. If `java -version` doesn't show it, install a JDK such as [Eclipse Temurin](https://adoptium.net/).
+
+```shell
+git clone https://github.com/ThiccTheo/Theoogle.git
+cd Theoogle
+java -jar Theoogle.jar
+```
+
+No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last command in the unzipped folder.
+
+> [!IMPORTANT]
+> Run Theoogle from the repository folder. It looks for the docs in `java/` under the current folder, and without them every search says "No results found!".
+
+## Usage
+
+<img src="images/cover.png" width="500" alt="Start screen: the Theoogle logo in purple ASCII art above the prompt &quot;Enter anything to begin&quot;">
+
+*The start screen. Press <kbd>Enter</kbd> and wait for indexing to finish, usually a few seconds.*
+
+| Prompt | What to type, followed by <kbd>Enter</kbd> |
+|---|---|
+| `Enter anything to begin:` | Nothing needed |
+| `Search:` | One or more words, in upper or lower case |
+| `Input:` | `NEXT` or `PREV` to change page, `YES` to search again, `NO` to quit (upper or lower case) |
+
+![Demo: searching for "hash map", moving to page 2, then starting a new search](images/demo.gif)
+
+*Searching, changing page and starting a new search.*
+
+![Page 2 of 31 for "hash map", with the PREV, NEXT and YES/NO options under the table](images/paging.png)
+
+*Page 2 of the results. `PREV` and `NEXT` are offered only when there is a page to go to.*
+
+**Search tip:** to find a class, type its name as one word. `hashmap` puts `java.util.HashMap` second, while `hash map` puts it 15th.
+
+**Reading a result offline:** the links go to Oracle's website, but every page is also in this repository. For `java.util.HashMap`, open `java/util/HashMap.html` in a browser. It appears without Oracle's styling.
 
 ## How it works
 
-**HTML page → text (jsoup) → lowercase words, minus stop words → word counts → TF-IDF per query word → sorted, 10 per page**
+```mermaid
+flowchart LR
+    A[2,598 HTML pages] -->|jsoup| B[Plain text]
+    B --> C[Lowercase words,<br>stop words removed]
+    C --> D[Word counts<br>for each page]
+    D --> F[TF-IDF score<br>for each page]
+    E[Your search] --> F
+    F --> G[Ranked results,<br>10 per page]
+```
 
-On launch it walks the `java/` folder, parses every page with jsoup, splits the text on whitespace and counts each word, skipping 1,158 common stop words ("the", "and", "which", …). Then for each word you search:
+At launch, Theoogle reads every page in `java/`, splits the text at spaces and counts the words. It skips 1,158 *stop words*, which are mostly common words such as "the" and "which" that say little about a page's topic.
 
-| | |
-|---|---|
-| **tf** | times the word appears on the page ÷ words on the page |
-| **idf** | log10(pages in total ÷ pages containing the word) |
-| **score** | sum of tf × idf over your words |
+Each word you search for then adds to a page's score:
 
-Words that show up on lots of pages count for less, so rare words push their pages to the top. Pages with a score above zero are sorted and shown 10 per page. Class pages show as class names (`java.util.HashMap`), everything else as a file path, and each result links to the same page on Oracle's site.
+| Part | Formula | Meaning |
+|---|---|---|
+| **TF** (term frequency) | times the word appears on the page ÷ all words on the page | How much of the page is about this word? |
+| **IDF** (inverse document frequency) | log₁₀(all pages ÷ pages containing the word) | How rare is the word? |
+| **Score** | sum of TF × IDF over your search words | How relevant is the page? |
 
-## Run it
+For example, take the top result for `hash map`, `ConcurrentNavigableMap`. The word "map" appears 93 times among its 2,139 words, and on 138 of the 2,598 pages:
 
-**Easiest: the prebuilt jar** (Java 11+, any OS)
+- TF = 93 ÷ 2,139 ≈ 0.0435
+- IDF = log₁₀(2,598 ÷ 138) ≈ 1.2748
+- TF × IDF ≈ 0.0554
 
-1. Install a JDK 11 or newer if you don't have one, e.g. [Eclipse Temurin](https://adoptium.net/). Check with `java -version`.
-2. Clone this repo (or **Code → Download ZIP** and unzip it), open a terminal in that folder, and run:
+The word "hash" isn't counted on that page, so 0.0554 is the whole score, as the first screenshot shows.
 
-   ```shell
-   java -jar Theoogle.jar
-   ```
+Pages that score above zero are listed from highest to lowest. Pages for classes, interfaces and other types appear by name (`java.util.HashMap`). All others appear by file path (`java/util/class-use/Map.html`).
 
-It takes a few seconds to index.
+## Building from source
 
-**Run from source** (Java 22+). No compile step: Java runs the source files directly.
+With **JDK 22 or newer**, you can run the source files directly, with no separate build step:
 
 ```shell
 java -cp lib/jsoup-1.24.1.jar src/Theoogle.java
 ```
 
-**Build the jar:** jsoup is already in `lib/`.
+With **JDK 11 or newer**, you can build the jar yourself:
 
 ```shell
 javac --release 11 -cp lib/jsoup-1.24.1.jar -d build/classes src/Theoogle.java src/TfidfDocument.java
@@ -58,65 +100,45 @@ jar --create --file build/Theoogle.jar --main-class Theoogle --manifest src/MANI
 java -jar build/Theoogle.jar
 ```
 
-Everything lands in `build/`, which is gitignored. The `Theoogle.jar` in the repo root is a committed copy of that build, and building never touches it.
+The build goes into `build/`, which Git ignores. It doesn't replace the prebuilt `Theoogle.jar`.
 
-## Using it
+## Limitations
 
-| Prompt | Type |
-|---|---|
-| Enter anything to begin | Press Enter |
-| Search | A few words, then Enter |
-| Input | `NEXT` or `PREV` to change page, `YES` to search again, `NO` to quit |
+- **Exact words only.** "map" doesn't match "maps", and punctuation stays attached, so "map." is a different word from "map".
+- **Some useful words are ignored.** The stop-word list includes programming terms such as "date", "value" and "index". Searching only for those finds nothing.
+- **Only part of Java is covered.** Theoogle searches the `java.*` packages of the `java.base` module, such as `java.util` and `java.io`. It has no `javax.*` packages, Swing or JDBC.
+- **Wide tables.** In test searches the results table was about 165–210 characters wide, and it wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
+- **ANSI terminal needed.** Colors and screen clearing use ANSI escape codes. Only Windows Terminal has been tested.
+- **No saved index.** Every launch reads all the pages again.
+- **Piped input must end with `NO`.** If the input runs out first, the program stops with an error.
 
-Commands aren't case-sensitive.
+## Repository layout
 
-<img src="images/paging.png" alt="Page 2 of 31 for hash map, with PREV, NEXT and YES/NO prompts under the table">
-<br>
-<em>Page 2 of "hash map". Only the moves that make sense are offered.</em>
-
-## Known limits
-
-- The results table is about 175–185 characters wide. In a narrow terminal it wraps; widen the window or zoom out (Ctrl+-).
-- Colors and screen clearing use ANSI escape codes, so it needs a terminal that supports them. Only tested in Windows Terminal on Windows 11.
-- Run from another folder, it finds no docs and every search says "No results found!".
-- Exact words only: no stemming, and punctuation stays attached, so `Map.` and `Map` count as different words.
-- Covers the `java.*` packages of `java.base` for Java 19, nothing else (no `javax`, no Swing).
-- It re-indexes every launch.
-- Search works offline, but the result links go to Oracle's site, so opening one needs internet.
-
-## Repo
-
+```text
+src/
+  Theoogle.java        screens, search and scoring
+  TfidfDocument.java   page parsing, word counts and stop words
+  MANIFEST.MF          tells the jar where to find jsoup
+java/                  the 2,598 Java 19 API pages it searches
+lib/                   jsoup 1.24.1
+licenses/              licenses for jsoup and the OpenJDK docs
+images/                pictures used in this README
+Theoogle.jar           prebuilt program
 ```
-src/            Theoogle.java (screens, search, TF-IDF)
-                TfidfDocument.java (parsing, word counts, stop words)
-                MANIFEST.MF
-java/           the 2,598 Java 19 API pages it searches
-lib/            jsoup 1.24.1
-licenses/       third-party licenses
-images/         README pictures
-Theoogle.jar    prebuilt jar
-LICENSE         MIT
-.clang-format   formatter config
-```
-
-### Changes since the original
-
-It now builds and runs from a fresh clone: jsoup is bundled, there's a prebuilt jar, and the sources live in `src/`. The docs in `java/` were regenerated from OpenJDK 19 source (same pages, same paths) because the original copies came from Oracle's site, which doesn't allow redistribution. Bug fixes are marked `// FIX:` in the code:
-
-- Class names and doc links show correctly on Windows (they came out as `java\util\HashMap.html` before)
-- Piped or redirected input no longer crashes it
 
 ## Credits
 
-Written by Theo Lee before AI coding tools.
+Theo Lee wrote Theoogle in May 2023, before using AI coding tools, as the final project for AP Computer Science A.
 
-- [jsoup](https://jsoup.org/) 1.24.1 by Jonathan Hedley, MIT license ([`licenses/jsoup-LICENSE.txt`](licenses/jsoup-LICENSE.txt)).
-- The pages in `java/` are generated by `javadoc` from the [OpenJDK 19](https://github.com/openjdk/jdk19u) `java.base` source, GPLv2 with the Classpath Exception ([`licenses/openjdk-LICENSE.txt`](licenses/openjdk-LICENSE.txt)).
-- Stop-word list compiled by [rishg2](https://github.com/rishg2) in a [comment on sebleier's NLTK stop-words gist](https://gist.github.com/sebleier/554280#gistcomment-3813988) (no license stated).
-- The ASCII-art logo was made with an online text-art generator.
+In December 2026, Theo used Claude to get it building again, regenerate the pages in `java/`, fix bugs with Windows paths and piped input, tidy names and formatting, and write these docs.
 
-I later used Claude to get it building again, regenerate the docs folder from OpenJDK source, fix the bugs above, tidy names, run clang-format, and write these docs.
+It builds on:
+
+- **[jsoup](https://jsoup.org/) 1.24.1** by Jonathan Hedley, under the [MIT License](licenses/jsoup-LICENSE.txt).
+- **[OpenJDK 19](https://github.com/openjdk/jdk19u)**. The pages in `java/` were generated from its `java.base` source code with the `javadoc` tool. They replace the original copies from Oracle's website and are under the [GPLv2 with the Classpath Exception](licenses/openjdk-LICENSE.txt).
+- **A stop-word list** compiled by [rishg2](https://github.com/rishg2) in a [GitHub Gist comment](https://gist.github.com/sebleier/554280#gistcomment-3813988), which states no license.
+- **An online text-art generator**, which made the ASCII-art logo.
 
 ## License
 
-MIT for my code, see [LICENSE](LICENSE). jsoup and the OpenJDK docs keep their own licenses.
+Theoogle's own code is under the [MIT License](LICENSE). jsoup and the pages in `java/` keep their own licenses, listed above.
