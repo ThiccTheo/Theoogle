@@ -48,20 +48,20 @@ No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last c
 
 *Page 2 of the results. `PREV` and `NEXT` are offered only when there is a page to go to.*
 
-**Search tip:** to find a class, type its name as one word. `hashmap` puts `java.util.HashMap` second, while `hash map` puts it 15th.
+**Search tip:** to find a class, type its name as one word. Its page usually lands in the top three. For example, `hashmap` puts `java.util.HashMap` second, while `hash map` puts it 15th.
 
-**Reading a result offline:** the links go to Oracle's website, but every page is also in this repository. For `java.util.HashMap`, open `java/util/HashMap.html` in a browser. It appears without Oracle's styling.
+**Reading a result offline:** the links go to Oracle's website, but every page is also in this repository. For `java.util.HashMap`, open `java/util/HashMap.html` in a browser. It looks plain because the Javadoc stylesheets aren't included.
 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[2,598 HTML pages] -->|jsoup| B[Plain text]
-    B --> C[Lowercase words,<br>stop words removed]
-    C --> D[Word counts<br>for each page]
-    D --> F[TF-IDF score<br>for each page]
+    B --> C[Lowercase words, stop words removed]
+    C --> D[Word counts for each page]
+    D --> F[TF-IDF score for each page]
     E[Your search] --> F
-    F --> G[Ranked results,<br>10 per page]
+    F --> G[Ranked results, 10 per page]
 ```
 
 At launch, Theoogle reads every page in `java/`, splits the text at spaces and counts the words. It skips 1,158 *stop words*, which are mostly common words such as "the" and "which" that say little about a page's topic.
@@ -70,7 +70,7 @@ Each word you search for then adds to a page's score:
 
 | Part | Formula | Meaning |
 |---|---|---|
-| **TF** (term frequency) | times the word appears on the page ÷ all words on the page | How much of the page is about this word? |
+| **TF** (term frequency) | times the word appears on the page ÷ all words on the page, stop words included | How much of the page is about this word? |
 | **IDF** (inverse document frequency) | log₁₀(all pages ÷ pages containing the word) | How rare is the word? |
 | **Score** | sum of TF × IDF over your search words | How relevant is the page? |
 
@@ -80,7 +80,7 @@ For example, take the top result for `hash map`, `ConcurrentNavigableMap`. The w
 - IDF = log₁₀(2,598 ÷ 138) ≈ 1.2748
 - TF × IDF ≈ 0.0554
 
-The word "hash" isn't counted on that page, so 0.0554 is the whole score, as the first screenshot shows.
+The page never uses "hash" as a word of its own, only inside `hashCode`, so 0.0554 is the whole score, as the first screenshot shows.
 
 Pages that score above zero are listed from highest to lowest. Pages for classes, interfaces and other types appear by name (`java.util.HashMap`). All others appear by file path (`java/util/class-use/Map.html`).
 
@@ -107,7 +107,7 @@ The build goes into `build/`, which Git ignores. It doesn't replace the prebuilt
 - **Exact words only.** "map" doesn't match "maps", and punctuation stays attached, so "map." is a different word from "map".
 - **Some useful words are ignored.** The stop-word list includes programming terms such as "date", "value" and "index". Searching only for those finds nothing.
 - **Only part of Java is covered.** Theoogle searches the `java.*` packages of the `java.base` module, such as `java.util` and `java.io`. It has no `javax.*` packages, Swing or JDBC.
-- **Wide tables.** In test searches the results table was about 165–210 characters wide, and it wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
+- **Wide tables.** The results table is as wide as its longest class name and link. In test searches that was usually 155–210 characters, and 259 at most. It wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
 - **ANSI terminal needed.** Colors and screen clearing use ANSI escape codes. Only Windows Terminal has been tested.
 - **No saved index.** Every launch reads all the pages again.
 - **Piped input must end with `NO`.** If the input runs out first, the program stops with an error.
