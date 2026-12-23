@@ -57,7 +57,7 @@ No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last c
 ```mermaid
 flowchart TD
     A[2,598 HTML pages] -->|jsoup| B[Plain text]
-    B --> C[Lowercase words, punctuation and stop words removed]
+    B --> C[Words in lowercase, without stop words]
     C --> D[Word counts for each page]
     D --> F[TF-IDF score for each page]
     E[Your search] --> F
