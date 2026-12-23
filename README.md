@@ -130,7 +130,7 @@ Theoogle.jar           prebuilt program
 
 Theo Lee wrote Theoogle in May 2023 without AI coding tools.
 
-In December 2026, Theo used Claude to get it building again, regenerate the pages in `java/`, fix bugs, improve how searches split and score words, tidy names and formatting, make the pictures in this README, and write these docs.
+In December 2026, Theo used Claude to get it building again, regenerate the pages in `java/`, fix bugs, improve how text is split into words, shorten the stop-word list, tidy names and formatting, make the pictures in this README, and write these docs.
 
 It builds on:
 
