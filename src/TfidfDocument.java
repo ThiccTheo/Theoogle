@@ -3,6 +3,7 @@ import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.io.IOException;
 import org.jsoup.Jsoup;
 import java.util.Arrays;
@@ -55,10 +56,11 @@ public class TfidfDocument {
     // FIX: split on punctuation as well as spaces, so "map." and "Map<K,V>" both contain "map".
     // Dots inside a word stay, so "java.util.HashMap" is one word.
     // Pages and searches share this method, so their words always match up.
+    // Locale.ROOT lowercases the same way everywhere. A Turkish system would turn "I" into a dotless i.
     public static List<String> tokenize(String text) {
         var tokens = new ArrayList<String>();
 
-        for (var part : text.toLowerCase().split("[^\\w.]+")) {
+        for (var part : text.toLowerCase(Locale.ROOT).split("[^\\w.]+")) {
             var token = part.replaceAll("^\\.+|\\.+$", "");
 
             if (!token.isEmpty()) tokens.add(token);

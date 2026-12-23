@@ -44,6 +44,10 @@ public class Theoogle {
             if (!scanner.hasNextLine()) break;
 
             var query = scanner.nextLine();
+
+            // FIX: an empty search stays on the search screen.
+            if (query.isBlank()) continue;
+
             search(query, corpus);
 
             var docsWithScore = corpus
@@ -235,8 +239,7 @@ public class Theoogle {
         if (docsWithTerm == 0)
             docsWithTerm = 1;
 
-        // FIX: the "1 +" keeps words that are on every page, such as "class" and "index", from scoring 0.
-        return Math.log10(1 + (double) corpus.size() / docsWithTerm);
+        return Math.log10((double) corpus.size() / docsWithTerm);
     }
 
     private static void search(String query, List<TfidfDocument> corpus) {
