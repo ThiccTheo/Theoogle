@@ -48,7 +48,7 @@ No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last c
 
 *Page 2 of the results. `PREV` and `NEXT` are offered only when there is a page to go to.*
 
-**Search tip:** to find a class, type its name as one word. Its page usually lands in the top three. For example, `hashmap` puts `java.util.HashMap` second, while `hash map` puts it 16th. For a class inside another class, include both names, such as `map.entry`.
+**Search tip:** to find a class, type its name as one word, without the package. Its page usually lands in the top three. For example, `hashmap` puts `java.util.HashMap` second, while `hash map` puts it 16th. For a class inside another class, include both names, such as `map.entry`.
 
 **Reading a result offline:** the links go to Oracle's website, but every page is also in this repository. For `java.util.HashMap`, open `java/util/HashMap.html` in a browser. It looks plain because the Javadoc stylesheets aren't included.
 
@@ -64,7 +64,7 @@ flowchart TD
     F --> G[Ranked results, 10 per page]
 ```
 
-At launch, Theoogle reads every page in `java/`, splits the text into words and counts them. Words are split at spaces and punctuation, but dots inside a word stay, so `Map<K,V>` contains "map" and `java.util.HashMap` is a single word. It skips 1,130 *stop words*, mostly common words such as "the" and "which" that say little about a page's topic.
+At launch, Theoogle reads every page in `java/`, splits the text into words and counts them. Words are split at spaces and punctuation, but underscores and dots inside a word stay. So `Map<K,V>` contains "map", while `MAX_VALUE` and `java.util.HashMap` are single words. It skips 1,130 *stop words*, mostly common words such as "the" and "which" that say little about a page's topic.
 
 Each word you search for then adds to a page's score:
 
