@@ -136,7 +136,7 @@ It builds on:
 
 - **[jsoup](https://jsoup.org/) 1.24.1** by Jonathan Hedley, under the [MIT License](licenses/jsoup-LICENSE.txt).
 - **[OpenJDK 19](https://github.com/openjdk/jdk19u)**. The pages in `java/` were generated from its `java.base` source code with the `javadoc` tool. They replace the original copies from Oracle's website and are under the [GPLv2 with the Classpath Exception](licenses/openjdk-LICENSE.txt).
-- **A stop-word list** compiled by [jimmyjames177414](https://github.com/jimmyjames177414) in a [GitHub Gist comment](https://gist.github.com/sebleier/554280#gistcomment-3126707), which states no license. Theoogle leaves out 28 of its words, such as "date" and "value", because they matter in Java docs.
+- **A stop-word list** compiled by [jimmyjames177414](https://github.com/jimmyjames177414) in a [GitHub Gist comment](https://gist.github.com/sebleier/554280?permalink_comment_id=3126707#gistcomment-3126707), which states no license. Theoogle leaves out 28 of its words, such as "date" and "value", because they matter in Java docs.
 - **An online text-art generator**, which made the ASCII-art logo.
 
 ## License
