@@ -32,7 +32,7 @@ No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last c
 
 <img src="images/cover.png" width="500" alt="Start screen: the Theoogle logo in purple ASCII art above the prompt &quot;Enter anything to begin&quot;">
 
-*The start screen. Press <kbd>Enter</kbd> and wait for indexing to finish, usually a few seconds.*
+*The start screen. Press <kbd>Enter</kbd> and wait for indexing to finish. It usually takes a few seconds, but the first launch can take a minute or more.*
 
 | Prompt | What to type, followed by <kbd>Enter</kbd> |
 |---|---|
@@ -82,7 +82,7 @@ For example, take the second result for `hash map`, `ConcurrentNavigableMap`. Th
 
 The page never uses "hash" as a word of its own, only inside `hashCode`, so 0.0634 is the whole score, as the first picture shows.
 
-Pages that score above zero are listed from highest to lowest. Pages for classes, interfaces and other types appear by name (`java.util.HashMap`). All others appear by file path (`java/util/class-use/Map.html`).
+Pages that score above zero are listed from highest to lowest. Pages for classes, interfaces and other types appear by name (`java.util.HashMap`). All others appear by file path. Most of these are "class-use" pages, which list where a type is used. For example, `java/util/class-use/Map.html` lists uses of `Map`.
 
 ## Building from source
 
@@ -106,6 +106,7 @@ The build goes into `build/`, which Git ignores. It doesn't replace the prebuilt
 
 - **Exact words only.** "map" doesn't match "maps" or "hashmap".
 - **Very common words rank poorly.** Words that appear on every page, such as "class" and "package", match all 2,598 pages and say little about which is most relevant. Stop words find nothing on their own.
+- **Some well-known classes rank low.** Many other pages mention them, and Theoogle gives no extra weight to a page's own name. For example, `string` puts `java.lang.String` 15th, and `file` puts `java.io.File` 84th.
 - **Only part of Java is covered.** Theoogle searches the `java.*` packages of the `java.base` module, such as `java.util` and `java.io`. It has no `javax.*` packages, Swing or JDBC.
 - **Wide tables.** The results table is as wide as its longest class name and link. In test searches that was usually 155–210 characters, and 259 at most. It wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
 - **ANSI terminal needed.** Colors and screen clearing use ANSI escape codes. Only Windows Terminal has been tested.
