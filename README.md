@@ -71,16 +71,16 @@ Each word you search for then adds to a page's score:
 | Part | Formula | Meaning |
 |---|---|---|
 | **TF** (term frequency) | times the word appears on the page ÷ all words on the page, stop words included | How much of the page is about this word? |
-| **IDF** (inverse document frequency) | log₁₀(1 + all pages ÷ pages containing the word) | How rare is the word? |
+| **IDF** (inverse document frequency) | log₁₀(all pages ÷ pages containing the word) | How rare is the word? |
 | **Score** | sum of TF × IDF over your search words | How relevant is the page? |
 
 For example, take the second result for `hash map`, `ConcurrentNavigableMap`. The word "map" appears 135 times among its 2,223 words, and on 258 of the 2,598 pages:
 
 - TF = 135 ÷ 2,223 ≈ 0.0607
-- IDF = log₁₀(1 + 2,598 ÷ 258) ≈ 1.0441
-- TF × IDF ≈ 0.0634
+- IDF = log₁₀(2,598 ÷ 258) ≈ 1.0030
+- TF × IDF ≈ 0.0609
 
-The page never uses "hash" as a word of its own, only inside `hashCode`, so 0.0634 is the whole score, as the first picture shows.
+The page never uses "hash" as a word of its own, only inside `hashCode`, so 0.0609 is the whole score, as the first picture shows.
 
 Pages that score above zero are listed from highest to lowest. Pages for classes, interfaces and other types appear by name (`java.util.HashMap`). All others appear by file path. Most of these are "class-use" pages, which list where a type is used. For example, `java/util/class-use/Map.html` lists uses of `Map`.
 
@@ -105,7 +105,7 @@ The build goes into `build/`, which Git ignores. It doesn't replace the prebuilt
 ## Limitations
 
 - **Exact words only.** "map" doesn't match "maps" or "hashmap".
-- **Very common words rank poorly.** Words that appear on every page, such as "class" and "package", match all 2,598 pages and say little about which is most relevant. Stop words find nothing on their own.
+- **Very common words find nothing on their own.** This applies to stop words and to words that appear on every page, such as "class" and "index", which have an IDF of 0.
 - **Some well-known classes rank low.** Their pages are long, so shorter pages that repeat the word score higher, and Theoogle gives no extra weight to a page's own name. For example, `string` puts `java.lang.String` 15th, and `file` puts `java.io.File` 84th.
 - **Only part of Java is covered.** Theoogle searches the `java.*` packages of the `java.base` module, such as `java.util` and `java.io`. It has no `javax.*` packages, Swing or JDBC.
 - **Wide tables.** The results table is as wide as its longest class name and link. In test searches that was usually 155–210 characters, and 259 at most. It wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
