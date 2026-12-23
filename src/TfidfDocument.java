@@ -1,6 +1,8 @@
 import java.io.File;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.io.IOException;
 import org.jsoup.Jsoup;
 import java.util.Arrays;
@@ -38,16 +40,31 @@ public class TfidfDocument {
     private void index() {
         try {
             var content = Jsoup.parse(file).text();
-            var tokens = content.split("\\s+");
-            length = tokens.length;
+            var tokens = tokenize(content);
+            length = tokens.size();
 
             for (var token : tokens)
-                if (!STOP_WORDS.contains(token.toLowerCase()))
-                    termCounts.put(token.toLowerCase(), termCounts.getOrDefault(token.toLowerCase(), 0) + 1);
+                if (!STOP_WORDS.contains(token))
+                    termCounts.put(token, termCounts.getOrDefault(token, 0) + 1);
 
         } catch (IOException except) {
             System.out.println("Failed to parse HTML file! Path: " + file.toPath());
         }
+    }
+
+    // FIX: split on punctuation as well as spaces, so "map." and "Map<K,V>" both contain "map".
+    // Dots inside a word stay, so "java.util.HashMap" is one word.
+    // Pages and searches share this method, so their words always match up.
+    public static List<String> tokenize(String text) {
+        var tokens = new ArrayList<String>();
+
+        for (var part : text.toLowerCase().split("[^\\w.]+")) {
+            var token = part.replaceAll("^\\.+|\\.+$", "");
+
+            if (!token.isEmpty()) tokens.add(token);
+        }
+
+        return tokens;
     }
 
     public double getScore() { return score; }
@@ -64,6 +81,7 @@ public class TfidfDocument {
 
     public int getLength() { return length; }
 
+    // FIX: 28 words that matter in Java docs, such as "date", "value" and "index", were removed from this list.
     public static final HashSet<String> STOP_WORDS = new HashSet<String>(Arrays.asList(new String[] {
             "0o",
             "0s",
@@ -158,7 +176,6 @@ public class TfidfDocument {
             "associated",
             "at",
             "au",
-            "auth",
             "av",
             "available",
             "aw",
@@ -184,7 +201,6 @@ public class TfidfDocument {
             "been",
             "before",
             "beforehand",
-            "begin",
             "beginning",
             "beginnings",
             "begins",
@@ -222,7 +238,6 @@ public class TfidfDocument {
             "c2",
             "c3",
             "ca",
-            "call",
             "came",
             "can",
             "cannot",
@@ -258,7 +273,6 @@ public class TfidfDocument {
             "considering",
             "contain",
             "containing",
-            "contains",
             "corresponding",
             "could",
             "couldn",
@@ -281,7 +295,6 @@ public class TfidfDocument {
             "d",
             "d2",
             "da",
-            "date",
             "dc",
             "dd",
             "de",
@@ -340,9 +353,7 @@ public class TfidfDocument {
             "else",
             "elsewhere",
             "em",
-            "empty",
             "en",
-            "end",
             "ending",
             "enough",
             "entirely",
@@ -381,10 +392,7 @@ public class TfidfDocument {
             "fifteen",
             "fifth",
             "fify",
-            "fill",
-            "find",
             "fire",
-            "first",
             "five",
             "fix",
             "fj",
@@ -415,7 +423,6 @@ public class TfidfDocument {
             "ga",
             "gave",
             "ge",
-            "get",
             "gets",
             "getting",
             "gi",
@@ -487,7 +494,6 @@ public class TfidfDocument {
             "how's",
             "hr",
             "hs",
-            "http",
             "hu",
             "hundred",
             "hy",
@@ -502,7 +508,6 @@ public class TfidfDocument {
             "ib",
             "ibid",
             "ic",
-            "id",
             "i'd",
             "ie",
             "if",
@@ -523,7 +528,6 @@ public class TfidfDocument {
             "inasmuch",
             "inc",
             "indeed",
-            "index",
             "indicate",
             "indicated",
             "indicates",
@@ -577,7 +581,6 @@ public class TfidfDocument {
             "l2",
             "la",
             "largely",
-            "last",
             "lately",
             "later",
             "latter",
@@ -596,7 +599,6 @@ public class TfidfDocument {
             "like",
             "liked",
             "likely",
-            "line",
             "little",
             "lj",
             "ll",
@@ -642,7 +644,6 @@ public class TfidfDocument {
             "moreover",
             "most",
             "mostly",
-            "move",
             "mr",
             "mrs",
             "ms",
@@ -658,7 +659,6 @@ public class TfidfDocument {
             "n",
             "n2",
             "na",
-            "name",
             "namely",
             "nay",
             "nc",
@@ -675,8 +675,6 @@ public class TfidfDocument {
             "neither",
             "never",
             "nevertheless",
-            "new",
-            "next",
             "ng",
             "ni",
             "nine",
@@ -799,11 +797,9 @@ public class TfidfDocument {
             "probably",
             "promptly",
             "proud",
-            "provides",
             "ps",
             "pt",
             "pu",
-            "put",
             "py",
             "q",
             "qj",
@@ -852,7 +848,6 @@ public class TfidfDocument {
             "rs",
             "rt",
             "ru",
-            "run",
             "rv",
             "ry",
             "s",
@@ -943,7 +938,6 @@ public class TfidfDocument {
             "ss",
             "st",
             "still",
-            "stop",
             "strongly",
             "sub",
             "substantially",
@@ -954,13 +948,11 @@ public class TfidfDocument {
             "sup",
             "sure",
             "sy",
-            "system",
             "sz",
             "t",
             "t1",
             "t2",
             "t3",
-            "take",
             "taken",
             "taking",
             "tb",
@@ -1091,7 +1083,6 @@ public class TfidfDocument {
             "ut",
             "v",
             "va",
-            "value",
             "various",
             "vd",
             "ve",
@@ -1222,7 +1213,6 @@ public class TfidfDocument {
             "ys",
             "yt",
             "z",
-            "zero",
             "zi",
             "zz",
     }));

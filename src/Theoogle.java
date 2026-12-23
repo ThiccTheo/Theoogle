@@ -10,13 +10,21 @@ public class Theoogle {
     private static final Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
+        var dir = new File("java");
+
+        // FIX: say so when the docs are missing. Before, every search just found nothing.
+        if (!dir.isDirectory()) {
+            System.err.println("Can't find the docs folder \"java\" in " + new File("").getAbsolutePath());
+            System.err.println("Run Theoogle from its repository folder.");
+            System.exit(1);
+        }
+
         clearScreen();
         drawCoverArt();
         System.out.print("\n\033[4mEnter anything to begin:\033[24m ");
-        scanner.nextLine();
+        readLine("");
         clearScreen();
         System.out.print("\033[3mIndexing documents, please wait...\033[23m");
-        var dir = new File("java");
         var corpus = new ArrayList<TfidfDocument>();
         walkDirectory(dir, corpus);
         mainLoop(corpus);
@@ -33,6 +41,8 @@ public class Theoogle {
             clearScreen();
             System.out.print("\033[4mSearch:\033[24m ");
             // FIX: reuse the shared Scanner instead of creating a new one each search.
+            if (!scanner.hasNextLine()) break;
+
             var query = scanner.nextLine();
             search(query, corpus);
 
@@ -83,7 +93,7 @@ public class Theoogle {
                 }
                 System.out.println("Search again? <\033[36mYES\033[39m/\033[36mNO\033[39m>");
                 System.out.print("\n\033[4mInput:\033[24m ");
-                input = scanner.nextLine().toUpperCase();
+                input = readLine("NO").toUpperCase();
 
                 if (hasPrev && input.equals("PREV"))
                     --curPageIdx;
@@ -97,6 +107,11 @@ public class Theoogle {
                 for (var i = 0; i < corpus.size(); ++i)
                     corpus.get(i).resetScore();
         }
+    }
+
+    // FIX: when the input ends (piped input, Ctrl+Z or Ctrl+D), use a fallback instead of crashing.
+    private static String readLine(String fallback) {
+        return scanner.hasNextLine() ? scanner.nextLine() : fallback;
     }
 
     private static void drawCoverArt() {
@@ -205,7 +220,7 @@ public class Theoogle {
     }
 
     private static double tf(String term, TfidfDocument doc) {
-        var termFreq = doc.termCounts.containsKey(term.toLowerCase()) ? doc.termCounts.get(term.toLowerCase()) : 0;
+        var termFreq = doc.termCounts.getOrDefault(term, 0);
 
         return (double) termFreq / doc.getLength();
     }
@@ -214,26 +229,25 @@ public class Theoogle {
         var docsWithTerm = 0;
 
         for (var doc : corpus)
-            if (doc.termCounts.containsKey(term.toLowerCase()))
+            if (doc.termCounts.containsKey(term))
                 ++docsWithTerm;
 
         if (docsWithTerm == 0)
             docsWithTerm = 1;
 
-        return Math.log10((double) corpus.size() / docsWithTerm);
-    }
-
-    private static double tfidf(String term, TfidfDocument doc, List<TfidfDocument> corpus) {
-        return tf(term, doc) * idf(term, corpus);
+        // FIX: the "1 +" keeps words that are on every page, such as "class" and "index", from scoring 0.
+        return Math.log10(1 + (double) corpus.size() / docsWithTerm);
     }
 
     private static void search(String query, List<TfidfDocument> corpus) {
-        var terms = query.split("\\s+");
+        for (var term : TfidfDocument.tokenize(query))
+            if (!TfidfDocument.STOP_WORDS.contains(term)) {
+                // FIX: idf is the same for every page, so work it out once per term.
+                var idf = idf(term, corpus);
 
-        for (var term : terms)
-            if (!TfidfDocument.STOP_WORDS.contains(term.toLowerCase()))
-                for (var i = 0; i < corpus.size(); ++i)
-                    corpus.get(i).updateScore(tfidf(term.toLowerCase(), corpus.get(i), corpus));
+                for (var doc : corpus)
+                    doc.updateScore(tf(term, doc) * idf);
+            }
 
         corpus.sort((doc1, doc2) -> ((Double) doc2.getScore()).compareTo(doc1.getScore()));
     }
