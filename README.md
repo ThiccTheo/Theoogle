@@ -128,7 +128,7 @@ Theoogle.jar           prebuilt program
 
 ## Credits
 
-Theo Lee wrote Theoogle in May 2023, before using AI coding tools, as the final project for AP Computer Science A.
+Theo Lee wrote Theoogle in May 2023 without AI coding tools.
 
 In December 2026, Theo used Claude to get it building again, regenerate the pages in `java/`, fix bugs, improve how searches split and score words, tidy names and formatting, make the pictures in this README, and write these docs.
 
