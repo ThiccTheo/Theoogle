@@ -50,7 +50,7 @@ No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last c
 
 **Search tip:** to find a class, type its name as one word, without the package. Its page usually lands in the top three. For example, `hashmap` puts `java.util.HashMap` second, while `hash map` puts it 16th. For a class inside another class, include both names, such as `map.entry`.
 
-**Reading a result offline:** the links go to Oracle's website, but this repository has its own copy of every page. For `java.util.HashMap`, open `java/util/HashMap.html` in a browser. It looks plain because the Javadoc stylesheets aren't included. Its lists of subclasses and uses can be shorter than Oracle's, because the copies cover only the `java.base` module.
+**Reading a result offline:** the links go to Oracle's website, but this repository has its own copy of every page. For `java.util.HashMap`, open `java/util/HashMap.html` in a browser. It looks plain because the Javadoc stylesheets aren't included, and its search box and some menu links, such as Index and Help, don't work. Its lists of subclasses and uses can be shorter than Oracle's, because the copies cover only the `java.base` module.
 
 ## How it works
 
