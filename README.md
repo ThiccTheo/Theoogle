@@ -106,7 +106,7 @@ The build goes into `build/`, which Git ignores. It doesn't replace the prebuilt
 
 - **Exact words only.** "map" doesn't match "maps" or "hashmap".
 - **Very common words rank poorly.** Words that appear on every page, such as "class" and "package", match all 2,598 pages and say little about which is most relevant. Stop words find nothing on their own.
-- **Some well-known classes rank low.** Many other pages mention them, and Theoogle gives no extra weight to a page's own name. For example, `string` puts `java.lang.String` 15th, and `file` puts `java.io.File` 84th.
+- **Some well-known classes rank low.** Their pages are long, so shorter pages that repeat the word score higher, and Theoogle gives no extra weight to a page's own name. For example, `string` puts `java.lang.String` 15th, and `file` puts `java.io.File` 84th.
 - **Only part of Java is covered.** Theoogle searches the `java.*` packages of the `java.base` module, such as `java.util` and `java.io`. It has no `javax.*` packages, Swing or JDBC.
 - **Wide tables.** The results table is as wide as its longest class name and link. In test searches that was usually 155–210 characters, and 259 at most. It wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
 - **ANSI terminal needed.** Colors and screen clearing use ANSI escape codes. Only Windows Terminal has been tested.
@@ -136,7 +136,7 @@ It builds on:
 
 - **[jsoup](https://jsoup.org/) 1.24.1** by Jonathan Hedley, under the [MIT License](licenses/jsoup-LICENSE.txt).
 - **[OpenJDK 19](https://github.com/openjdk/jdk19u)**. The pages in `java/` were generated from its `java.base` source code with the `javadoc` tool. They replace the original copies from Oracle's website and are under the [GPLv2 with the Classpath Exception](licenses/openjdk-LICENSE.txt).
-- **A stop-word list** compiled by [rishg2](https://github.com/rishg2) in a [GitHub Gist comment](https://gist.github.com/sebleier/554280#gistcomment-3813988), which states no license. Theoogle leaves out 28 of its words, such as "date" and "value", because they matter in Java docs.
+- **A stop-word list** compiled by [jimmyjames177414](https://github.com/jimmyjames177414) in a [GitHub Gist comment](https://gist.github.com/sebleier/554280#gistcomment-3126707), which states no license. Theoogle leaves out 28 of its words, such as "date" and "value", because they matter in Java docs.
 - **An online text-art generator**, which made the ASCII-art logo.
 
 ## License
