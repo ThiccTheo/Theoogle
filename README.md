@@ -26,7 +26,7 @@ java -jar Theoogle.jar
 No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last command in the unzipped folder.
 
 > [!IMPORTANT]
-> Run Theoogle from the repository folder. It looks for the docs in `java/` under the current folder, and without them every search says "No results found!".
+> Run Theoogle from the repository folder. It looks for the docs in `java/` under the current folder and stops with an error if they aren't there.
 
 ## Usage
 
@@ -44,11 +44,11 @@ No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last c
 
 *Searching, changing page and starting a new search.*
 
-![Page 2 of 31 for "hash map", with the PREV, NEXT and YES/NO options under the table](images/paging.png)
+![Page 2 of 42 for "hash map", with the PREV, NEXT and YES/NO options under the table](images/paging.png)
 
 *Page 2 of the results. `PREV` and `NEXT` are offered only when there is a page to go to.*
 
-**Search tip:** to find a class, type its name as one word. Its page usually lands in the top three. For example, `hashmap` puts `java.util.HashMap` second, while `hash map` puts it 15th.
+**Search tip:** to find a class, type its name as one word. Its page usually lands in the top three. For example, `hashmap` puts `java.util.HashMap` second, while `hash map` puts it 16th. For a class inside another class, include both names, such as `map.entry`.
 
 **Reading a result offline:** the links go to Oracle's website, but every page is also in this repository. For `java.util.HashMap`, open `java/util/HashMap.html` in a browser. It looks plain because the Javadoc stylesheets aren't included.
 
@@ -57,30 +57,30 @@ No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last c
 ```mermaid
 flowchart TD
     A[2,598 HTML pages] -->|jsoup| B[Plain text]
-    B --> C[Lowercase words, stop words removed]
+    B --> C[Lowercase words, punctuation and stop words removed]
     C --> D[Word counts for each page]
     D --> F[TF-IDF score for each page]
     E[Your search] --> F
     F --> G[Ranked results, 10 per page]
 ```
 
-At launch, Theoogle reads every page in `java/`, splits the text at spaces and counts the words. It skips 1,158 *stop words*, which are mostly common words such as "the" and "which" that say little about a page's topic.
+At launch, Theoogle reads every page in `java/`, splits the text into words and counts them. Words are split at spaces and punctuation, but dots inside a word stay, so `Map<K,V>` contains "map" and `java.util.HashMap` is a single word. It skips 1,130 *stop words*, mostly common words such as "the" and "which" that say little about a page's topic.
 
 Each word you search for then adds to a page's score:
 
 | Part | Formula | Meaning |
 |---|---|---|
 | **TF** (term frequency) | times the word appears on the page ÷ all words on the page, stop words included | How much of the page is about this word? |
-| **IDF** (inverse document frequency) | log₁₀(all pages ÷ pages containing the word) | How rare is the word? |
+| **IDF** (inverse document frequency) | log₁₀(1 + all pages ÷ pages containing the word) | How rare is the word? |
 | **Score** | sum of TF × IDF over your search words | How relevant is the page? |
 
-For example, take the top result for `hash map`, `ConcurrentNavigableMap`. The word "map" appears 93 times among its 2,139 words, and on 138 of the 2,598 pages:
+For example, take the second result for `hash map`, `ConcurrentNavigableMap`. The word "map" appears 135 times among its 2,223 words, and on 258 of the 2,598 pages:
 
-- TF = 93 ÷ 2,139 ≈ 0.0435
-- IDF = log₁₀(2,598 ÷ 138) ≈ 1.2748
-- TF × IDF ≈ 0.0554
+- TF = 135 ÷ 2,223 ≈ 0.0607
+- IDF = log₁₀(1 + 2,598 ÷ 258) ≈ 1.0441
+- TF × IDF ≈ 0.0634
 
-The page never uses "hash" as a word of its own, only inside `hashCode`, so 0.0554 is the whole score, as the first screenshot shows.
+The page never uses "hash" as a word of its own, only inside `hashCode`, so 0.0634 is the whole score, as the first picture shows.
 
 Pages that score above zero are listed from highest to lowest. Pages for classes, interfaces and other types appear by name (`java.util.HashMap`). All others appear by file path (`java/util/class-use/Map.html`).
 
@@ -104,13 +104,12 @@ The build goes into `build/`, which Git ignores. It doesn't replace the prebuilt
 
 ## Limitations
 
-- **Exact words only.** "map" doesn't match "maps", and punctuation stays attached, so "map." is a different word from "map".
-- **Some useful words find nothing on their own.** The stop-word list includes programming terms such as "date", "value" and "index". Words that appear on every page, such as "class" and "package", have an IDF of 0, so they add nothing to the score.
+- **Exact words only.** "map" doesn't match "maps" or "hashmap".
+- **Very common words rank poorly.** Words that appear on every page, such as "class" and "package", match all 2,598 pages and say little about which is most relevant. Stop words find nothing on their own.
 - **Only part of Java is covered.** Theoogle searches the `java.*` packages of the `java.base` module, such as `java.util` and `java.io`. It has no `javax.*` packages, Swing or JDBC.
 - **Wide tables.** The results table is as wide as its longest class name and link. In test searches that was usually 155–210 characters, and 259 at most. It wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
 - **ANSI terminal needed.** Colors and screen clearing use ANSI escape codes. Only Windows Terminal has been tested.
 - **No saved index.** Every launch reads all the pages again.
-- **Piped input must end with `NO`.** If the input runs out first, the program stops with an error.
 
 ## Repository layout
 
@@ -130,13 +129,13 @@ Theoogle.jar           prebuilt program
 
 Theo Lee wrote Theoogle in May 2023, before using AI coding tools, as the final project for AP Computer Science A.
 
-In December 2026, Theo used Claude to get it building again, regenerate the pages in `java/`, fix bugs with Windows paths and piped input, tidy names and formatting, and write these docs.
+In December 2026, Theo used Claude to get it building again, regenerate the pages in `java/`, fix bugs, improve how searches split and score words, tidy names and formatting, make the pictures in this README, and write these docs.
 
 It builds on:
 
 - **[jsoup](https://jsoup.org/) 1.24.1** by Jonathan Hedley, under the [MIT License](licenses/jsoup-LICENSE.txt).
 - **[OpenJDK 19](https://github.com/openjdk/jdk19u)**. The pages in `java/` were generated from its `java.base` source code with the `javadoc` tool. They replace the original copies from Oracle's website and are under the [GPLv2 with the Classpath Exception](licenses/openjdk-LICENSE.txt).
-- **A stop-word list** compiled by [rishg2](https://github.com/rishg2) in a [GitHub Gist comment](https://gist.github.com/sebleier/554280#gistcomment-3813988), which states no license.
+- **A stop-word list** compiled by [rishg2](https://github.com/rishg2) in a [GitHub Gist comment](https://gist.github.com/sebleier/554280#gistcomment-3813988), which states no license. Theoogle leaves out 28 of its words, such as "date" and "value", because they matter in Java docs.
 - **An online text-art generator**, which made the ASCII-art logo.
 
 ## License
