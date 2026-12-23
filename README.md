@@ -50,7 +50,7 @@ No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last c
 
 **Search tip:** to find a class, type its name as one word, without the package. Its page usually lands in the top three. For example, `hashmap` puts `java.util.HashMap` second, while `hash map` puts it 16th. For a class inside another class, include both names, such as `map.entry`.
 
-**Reading a result offline:** the links go to Oracle's website, but every page is also in this repository. For `java.util.HashMap`, open `java/util/HashMap.html` in a browser. It looks plain because the Javadoc stylesheets aren't included.
+**Reading a result offline:** the links go to Oracle's website, but this repository has its own copy of every page. For `java.util.HashMap`, open `java/util/HashMap.html` in a browser. It looks plain because the Javadoc stylesheets aren't included. Its lists of subclasses and uses can be shorter than Oracle's, because the copies cover only the `java.base` module.
 
 ## How it works
 
@@ -105,7 +105,7 @@ The build goes into `build/`, which Git ignores. It doesn't replace the prebuilt
 ## Limitations
 
 - **Exact words only.** "map" doesn't match "maps" or "hashmap".
-- **Very common words find nothing on their own.** This applies to stop words and to words that appear on every page, such as "class" and "index", which have an IDF of 0.
+- **Very common words find nothing on their own.** This applies to stop words and to words that appear on every page, such as "class" and "index", which have an IDF of 0. So `class` won't find `java.lang.Class`.
 - **Some well-known classes rank low.** Their pages are long, so shorter pages that repeat the word score higher, and Theoogle gives no extra weight to a page's own name. For example, `string` puts `java.lang.String` 15th, and `file` puts `java.io.File` 84th.
 - **Only part of Java is covered.** Theoogle searches the `java.*` packages of the `java.base` module, such as `java.util` and `java.io`. It has no `javax.*` packages, Swing or JDBC.
 - **Wide tables.** The results table is as wide as its longest class name and link. In test searches that was usually 155–210 characters, and 259 at most. It wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
