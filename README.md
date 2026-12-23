@@ -9,7 +9,7 @@
 
 ![Theoogle's first page of results for "hash map": a colored table of class names or file paths, links and TF-IDF scores](images/hero.png)
 
-Type a few words and Theoogle ranks 2,598 pages of the Java 19 API docs by relevance. It's for coding when the wifi is down, or when you want to challenge yourself offline.
+Type a few words and Theoogle ranks 2,598 pages of the Java 19 API docs by relevance, covering core packages such as `java.util` and `java.io`. It's for coding when the Wi-Fi is down, or when you want to challenge yourself offline.
 
 It's also a small text-search project. The indexing and the ranking, a classic formula called TF-IDF, are written from scratch in Java. The only library is jsoup, which reads the HTML.
 
@@ -105,7 +105,7 @@ The build goes into `build/`, which Git ignores. It doesn't replace the prebuilt
 ## Limitations
 
 - **Exact words only.** "map" doesn't match "maps", and punctuation stays attached, so "map." is a different word from "map".
-- **Some useful words are ignored.** The stop-word list includes programming terms such as "date", "value" and "index". Searching only for those finds nothing.
+- **Some useful words find nothing on their own.** The stop-word list includes programming terms such as "date", "value" and "index". Words that appear on every page, such as "class" and "package", have an IDF of 0, so they add nothing to the score.
 - **Only part of Java is covered.** Theoogle searches the `java.*` packages of the `java.base` module, such as `java.util` and `java.io`. It has no `javax.*` packages, Swing or JDBC.
 - **Wide tables.** The results table is as wide as its longest class name and link. In test searches that was usually 155–210 characters, and 259 at most. It wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
 - **ANSI terminal needed.** Colors and screen clearing use ANSI escape codes. Only Windows Terminal has been tested.
