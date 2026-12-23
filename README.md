@@ -23,7 +23,7 @@ cd Theoogle
 java -jar Theoogle.jar
 ```
 
-No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last command in the unzipped folder.
+No Git? Choose **Code → Download ZIP** on GitHub, unzip it, and run the last command in the folder that contains `Theoogle.jar`.
 
 > [!IMPORTANT]
 > Run Theoogle from the repository folder. It looks for the docs in `java/` under the current folder and stops with an error if they aren't there.
@@ -64,7 +64,7 @@ flowchart TD
     F --> G[Ranked results, 10 per page]
 ```
 
-At launch, Theoogle reads every page in `java/`, splits the text into words and counts them. Words are split at spaces and punctuation, but underscores and dots inside a word stay. So `Map<K,V>` contains "map", while `MAX_VALUE` and `java.util.HashMap` are single words. It skips 1,130 *stop words*, mostly common words such as "the" and "which" that say little about a page's topic.
+At launch, Theoogle reads every page in `java/`, splits the text into words and counts them. Words are split at spaces and punctuation, but underscores and dots inside a word stay. So `Map<K,V>` contains "map", while `MAX_VALUE` and `java.util.HashMap` are single words. Theoogle skips 1,130 *stop words*, mostly common words such as "the" and "which" that say little about a page's topic.
 
 Each word you search for then adds to a page's score:
 
@@ -105,7 +105,7 @@ The build goes into `build/`, which Git ignores. It doesn't replace the prebuilt
 ## Limitations
 
 - **Exact words only.** "map" doesn't match "maps" or "hashmap".
-- **Very common words find nothing on their own.** This applies to stop words and to words that appear on every page, such as "class" and "index", which have an IDF of 0. So `class` won't find `java.lang.Class`.
+- **Some words find nothing on their own.** This applies to stop words, which include short ones such as "io", and to words that appear on every page, such as "class" and "index", which have an IDF of 0. So `class` won't find `java.lang.Class`.
 - **Some well-known classes rank low.** Their pages are long, so shorter pages that repeat the word score higher, and Theoogle gives no extra weight to a page's own name. For example, `string` puts `java.lang.String` 15th, and `file` puts `java.io.File` 84th.
 - **Only part of Java is covered.** Theoogle searches the `java.*` packages of the `java.base` module, such as `java.util` and `java.io`. It has no `javax.*` packages, Swing or JDBC.
 - **Wide tables.** The results table is as wide as its longest class name and link. In test searches that was usually 155–210 characters, and 259 at most. It wraps in a narrower window. Widen the window or zoom out (<kbd>Ctrl</kbd>+<kbd>-</kbd> in Windows Terminal).
